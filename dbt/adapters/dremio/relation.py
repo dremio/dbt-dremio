@@ -67,6 +67,10 @@ class DremioRelation(BaseRelation):
             rendered = "".join(("table( ", rendered, " ( ", self.format_clause, " ) )"))
         return rendered
 
+    def render_limited(self) -> str:
+        rendered = self.render()
+        return f"(select * from {rendered} where false limit 0)"
+
     def __post_init__(self):
         if self.path.schema is None:
             self.path.schema = DremioRelation.no_schema
