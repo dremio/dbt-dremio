@@ -16,7 +16,7 @@ jobs:
       test_dirs: ${{ steps.discover-tests.outputs.test_dirs }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Discover Test Directories
         id: discover-tests
@@ -68,7 +68,7 @@ jobs:
           DREMIO_JAVA_SERVER_EXTRA_OPTS: -Ddebug.addDefaultUser=true
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install MinIO Client (mc)
         run: bash .github/scripts/install_minio_client.sh
@@ -83,7 +83,7 @@ jobs:
         run: bash .github/scripts/create_and_format_sources.sh
 
       - name: Install Dependencies
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4.9.1
         with:
           python-version: '3.11'
 
@@ -117,7 +117,7 @@ jobs:
 
       - name: Upload test report as artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ env.sanitized_test_dir }}
           path: reports/
@@ -128,10 +128,10 @@ jobs:
     needs: run-parallel-tests
     steps:
       - name: Check out repository
-        uses: actions/checkout@v3.5.2
+        uses: actions/checkout@8e5e7e5ab8b370d6c329ec480221332ada57f0ab # v3.5.2
 
       - name: Download All Test Reports
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: reports/
 
