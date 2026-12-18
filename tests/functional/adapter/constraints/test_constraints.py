@@ -1,5 +1,5 @@
 import pytest
-
+from dbt.tests.adapter.constraints import fixtures
 from dbt.tests.adapter.constraints.test_constraints import (
     BaseConstraintQuotedColumn,
     BaseConstraintsRollback,
@@ -15,18 +15,18 @@ from dbt.tests.adapter.constraints.test_constraints import (
 from tests.utils.util import BUCKET
 
 _expected_sql_dremio = """
-create table <model_identifier> ( 
-    id integer not null, color VARCHAR, date_day VARCHAR 
-) 
-as ( 
-    select id, color, date_day 
-    from ( 
-        -- depends_on: <foreign_key_model_identifier> 
-        select 
-            'blue' as color, 
-            1 as id, 
-            '2019-01-01' as date_day 
-        ) as model_subq 
+create table <model_identifier> (
+    id integer not null, color VARCHAR, date_day VARCHAR
+)
+as (
+    select id, color, date_day
+    from (
+        -- depends_on: <foreign_key_model_identifier>
+        select
+            'blue' as color,
+            1 as id,
+            '2019-01-01' as date_day
+        ) as model_subq
     )
 """
 
@@ -52,6 +52,10 @@ class DremioColumnEqualSetup:
             ["true", "boolean", "BOOLEAN"],
             ["cast('2013-11-03 00:00:00-07' as TIMESTAMP)", "timestamp(6)", "TIMESTAMP"],
             ["cast('1' as DECIMAL)", "DECIMAL", "DECIMAL"],
+            ["cast(null as array(varchar))", "array(varchar)", "LIST"],
+            ["ARRAY[1,2]", "array(integer)", "LIST"],
+            ["cast(null as MAP(VARCHAR, VARCHAR))", "map(varchar, varchar)", "MAP"],
+            ["cast(null as ROW(name VARCHAR, age INTEGER))", "ROW(name VARCHAR, age INTEGER)", "STRUCT"],
         ]
 
     @pytest.fixture(scope="class")
@@ -74,6 +78,24 @@ class DremioColumnEqualSetup:
         if profiles_config_update:
             profile.update(profiles_config_update)
         return profile
+
+    @pytest.fixture(autouse=True)
+    def patch_model_data_type_sql(self, monkeypatch):
+        # dbt's tests use this SQL directly. Wrap it to avoid Dremio
+        # reporting incorrect types for NULL complex-type expressions.
+        monkeypatch.setattr(
+            fixtures,
+            "my_model_data_type_sql",
+            """
+{{{{ config(materialized="table") }}}}
+
+select *
+from (
+    select {sql_value} as wrong_data_type_column_name
+) as sbq
+where false
+""",
+        )
 
 
 class TestDremioTableConstraintsColumnsEqual(
